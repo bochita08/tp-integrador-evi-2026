@@ -49,7 +49,7 @@ Resultado esperado: los 3 servicios `Up`, `api` y `db` en `(healthy)`, y `/salud
 
 > **Windows PowerShell 5.1:** usar `curl.exe` (con `.exe`), porque `curl` solo es un alias de `Invoke-WebRequest`.
 
-La primera vez la base se crea sola con 5 productos de prueba (ficticios) y el usuario de la API. Eso pasa **solo** cuando el volumen está vacío.
+La primera vez la base se crea sola con 5 productos de prueba (ficticios) y el usuario de la API. Eso pasa **solo** cuando el volumen está vacío. Si el proyecto ya se levantó antes en esta PC (aunque sea desde otra carpeta), Docker reutiliza el volumen viejo con sus contraseñas: ver [Problemas comunes](#problemas-comunes).
 
 ## Uso de la API
 
@@ -109,7 +109,8 @@ Adminer queda siempre solo local (es una herramienta de administración). La bas
 |---|---|---|
 | `required variable ... is missing a value: falta POSTGRES_DB en .env` (y las demás) | No se creó el `.env` | Paso 2 del despliegue |
 | `Bind for 127.0.0.1:8000 failed: port is already allocated` | Otro programa usa el puerto | Cambiar `API_PORT` o `ADMINER_PORT` en `.env` |
-| `api` queda `unhealthy` y en los logs de `db` aparece `password authentication failed` | Se cambió `APP_DB_PASSWORD` después de crear el volumen (el usuario se crea una sola vez) | Volver a la contraseña anterior, o `docker compose down -v`, `up` y restaurar el backup |
+| `api` queda `unhealthy` y `/salud` responde `password authentication failed for user "app_stock"` | El volumen `stock-yerberia_pgdata` ya existía de una prueba anterior (aunque haya sido desde otra carpeta) con otra contraseña. El usuario de la API se crea una sola vez, cuando el volumen está vacío | Si no hay datos que conservar: `docker compose down -v` y de nuevo `docker compose up -d --build --wait`. Si los hay: volver a poner en `.env` la contraseña anterior, o hacer backup, `down -v`, `up` y restaurar |
+| PowerShell: `No se encuentra ningún parámetro que coincida con el nombre del parámetro 'X'` | En PowerShell 5.1 `curl` es un alias de `Invoke-WebRequest` | Escribir `curl.exe` en lugar de `curl` |
 | El build falla con `CERTIFICATE_VERIFY_FAILED` | Antivirus o red que inspecciona HTTPS | Exportar el certificado raíz a `certs/local/` y poner su ruta en `EXTRA_CA_FILE` (ver `docs/decisiones.md`) |
 | `\r: not found` en la base | Los `.sh` se guardaron con fin de línea de Windows | El `.gitattributes` lo evita al clonar; si se copiaron a mano, convertir a LF |
 
