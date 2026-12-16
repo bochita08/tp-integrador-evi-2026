@@ -1,0 +1,89 @@
+# Stock Yerbería - TP integrador EVI 2026
+# Uso: copiar .env.example a .env y correr `docker compose up -d --build`
+
+name: stock-yerberia
+
+services:
+
+  # Base de datos. NO publica puertos: solo se llega desde la red interna "datos".
+  db:
+    image: postgres:17.12-alpine          # versión fija (no "latest")
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?falta POSTGRES_DB en .env}
+      POSTGRES_USER: ${POSTGRES_USER:?falta POSTGRES_USER en .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD en .env}
+      APP_DB_USER: ${APP_DB_USER:?falta APP_DB_USER en .env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?falta APP_DB_PASSWORD en .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data       # datos persistentes (volumen con nombre)
+      - ./db:/docker-entrypoint-initdb.d:ro   # esquema + usuario de la app (solo con volumen vacío)
+    networks:
+      - datos
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  # API propia (se construye con el Dockerfile de este repo)
+  api:
+    build:
+      context: .
+      secrets:
+        - extra_ca                        # opcional, ver .env.example
+    image: stock-yerberia-api:1.0
+    environment:
+      DB_HOST: db                         # nombre del servicio = DNS interno de Docker
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: ${APP_DB_USER}             # usuario con permisos mínimos, no el admin
+      DB_PASSWORD: ${APP_DB_PASSWORD}
+    ports:
+      # Por defecto solo esta computadora (127.0.0.1). Para entrar desde otra PC
+      # de la red, poner BIND_IP=0.0.0.0 en .env.
+      - "${BIND_IP:-127.0.0.1}:${API_PORT:-8000}:8000"
+    networks:
+      - frontal                           # para publicar el puerto
+      - datos                             # para hablar con la base
+    depends_on:
+      db:
+        condition: service_healthy        # espera a que postgres acepte conexiones
+    read_only: true                       # el contenedor no puede escribir en su disco
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL                               # la API no necesita ninguna capability de Linux
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  # Panel web para ver/editar la base. Siempre solo local: es una herramienta de admin.
+  adminer:
+    image: adminer:5.5.1
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    ports:
+      - "127.0.0.1:${ADMINER_PORT:-8080}:8080"
+    networks:
+      - frontal
+      - datos
+    depends_on:
+      db:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+networks:
+  frontal: {}                             # red con salida; la usan los servicios que publican puertos
+  datos:
+    internal: true                        # sin salida a internet ni puertos publicados
+
+volumes:
+  pgdata: {}                              # sobrevive a `docker compose down` (se borra solo con -v)
+
+secrets:
+  extra_ca:
+    file: ${EXTRA_CA_FILE:-./certs/ninguno.pem}   # archivo vacío por defecto = no se usa

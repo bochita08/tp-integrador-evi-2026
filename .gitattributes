@@ -1,0 +1,5 @@
+# Los scripts que corren dentro de Linux tienen que tener fin de línea LF,
+# aunque se clone el repo en Windows (si no, sh falla con "\r: not found").
+*.sh   text eol=lf
+*.sql  text eol=lf
+*.ps1  text eol=crlf

@@ -1,0 +1,9 @@
+# Solo app/ entra a la imagen; nada de secretos, backups ni docs
+.env
+.git
+backups
+certs
+docs
+scripts
+db
+*.md

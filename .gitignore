@@ -1,0 +1,12 @@
+# Secretos reales
+.env
+
+# Backups (pueden tener datos reales)
+backups/*
+!backups/.gitkeep
+
+# Certificados locales de cada máquina
+certs/local/
+
+__pycache__/
+*.pyc
