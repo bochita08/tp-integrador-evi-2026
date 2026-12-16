@@ -47,7 +47,7 @@ $ curl -s -w ' HTTP %{http_code}' -X POST localhost:8000/movimientos -H 'Content
 ```
 
 - **Esperado:** una venta descuenta stock; no se puede vender más de lo que hay.
-- **Observado:** stock 20 → 17; vender 99 mates con 5 en stock da `409`.
+- **Observado:** stock de 20 a 17; vender 99 mates con 5 en stock da `409`.
 - **Conclusión:** la regla de negocio se cumple (además la base tiene `CHECK (stock >= 0)`).
 
 ### 2b. Hipótesis contrastada: el alta con tilde
@@ -194,7 +194,7 @@ $ docker rm -f api-falla
 ```
 
 - **Síntoma:** el contenedor está "Up" pero `unhealthy`.
-- **Diagnóstico:** `/salud` devuelve 503 con el detalle; los logs de `db` confirman `password authentication failed for user "app_stock"` → la contraseña de `DB_PASSWORD` no coincide con la del usuario creado en la base.
+- **Diagnóstico:** `/salud` devuelve 503 con el detalle; los logs de `db` confirman `password authentication failed for user "app_stock"`, o sea que la contraseña de `DB_PASSWORD` no coincide con la del usuario creado en la base.
 - **Conclusión:** el healthcheck sirve para detectar que "el proceso vive pero no funciona". La API real siguió healthy todo el tiempo.
 - **Ojo al migrar:** cambiar `APP_DB_PASSWORD` en `.env` **después** de crear el volumen produce exactamente esta falla, porque el usuario se crea una sola vez. Solución: `ALTER ROLE app_stock PASSWORD '...'` con el admin, o recrear el volumen y restaurar el backup.
 

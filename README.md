@@ -1,6 +1,6 @@
 # Stock Yerbería con Docker
 
-**TP integrador · Entornos Virtualizados (EVI) 2026 · TUTI · UTN Santa Fe**
+**TP integrador de Entornos Virtualizados (EVI) 2026, TUTI, UTN Santa Fe**
 Autor: Nahuel Fortuna (trabajo individual)
 
 API REST para llevar el stock de una yerbería (productos, entradas y salidas), con base de datos PostgreSQL persistente y un panel web (Adminer) para ver los datos. Todo se levanta con un solo comando de Docker Compose.
@@ -72,13 +72,13 @@ curl -X POST http://localhost:8000/movimientos -H "Content-Type: application/jso
 curl -X POST http://localhost:8000/movimientos -H "Content-Type: application/json" -d "{\"producto_id\":1,\"tipo\":\"salida\",\"cantidad\":3}"
 ```
 
-**Adminer:** abrir http://localhost:8080 → Sistema *PostgreSQL*, Servidor `db`, Usuario y Contraseña = `POSTGRES_USER` / `POSTGRES_PASSWORD` del `.env`, Base de datos = `POSTGRES_DB`.
+**Adminer:** abrir http://localhost:8080 y completar: Sistema *PostgreSQL*, Servidor `db`, Usuario y Contraseña = `POSTGRES_USER` / `POSTGRES_PASSWORD` del `.env`, Base de datos = `POSTGRES_DB`.
 
 ## Datos: conservar y recuperar
 
 **Conservar.** Los datos viven en el volumen `stock-yerberia_pgdata`.
-- `docker compose down` → borra contenedores y redes, **los datos quedan**.
-- `docker compose down -v` → **borra también los datos** (solo para empezar de cero).
+- `docker compose down`: borra contenedores y redes, **los datos quedan**.
+- `docker compose down -v`: **borra también los datos** (solo para empezar de cero).
 
 **Respaldar y recuperar** (con los servicios levantados, desde la carpeta del proyecto):
 
@@ -122,14 +122,14 @@ docker compose down -v     # apaga y BORRA los datos
 
 ## Estructura
 
-```
-├── Dockerfile               imagen de la API
-├── compose.yaml             servicios, redes, volumen
-├── .env.example             variables con valores ficticios
-├── app/                     código de la API (app.py, requirements.txt)
-├── db/                      inicialización de la base (esquema, datos de prueba, usuario de la app)
-├── scripts/                 backup y restaurar (sh y ps1)
-├── ejemplos/                JSON de ejemplo para los POST
-├── certs/ninguno.pem        archivo vacío (certificado extra opcional)
-└── docs/                    diagrama, decisiones, evidencias, bitácora, autoevaluación
-```
+| Archivo / carpeta | Contenido |
+|---|---|
+| `Dockerfile` | Imagen de la API |
+| `compose.yaml` | Servicios, redes y volumen |
+| `.env.example` | Variables con valores ficticios |
+| `app/` | Código de la API (`app.py`, `requirements.txt`) |
+| `db/` | Inicialización de la base: esquema, datos de prueba y usuario de la app |
+| `scripts/` | Backup y restauración (sh y ps1) |
+| `ejemplos/` | JSON de ejemplo para los POST |
+| `certs/ninguno.pem` | Archivo vacío (certificado extra opcional) |
+| `docs/` | Diagrama, decisiones, evidencias, bitácora y autoevaluación |

@@ -9,7 +9,7 @@ Una yerbería chica necesita saber cuánto stock tiene de cada producto (yerbas,
 | Pieza | Elección | Por qué | Alternativa descartada |
 |---|---|---|---|
 | API | Python 3.13 + Flask 3.1.3 | Poco código, fácil de leer y defender. | FastAPI: más potente, pero agrega conceptos (async, Pydantic) que este proyecto no necesita. |
-| Servidor | gunicorn 27.0.1, 2 workers | El servidor de Flask (`flask run`) es solo para desarrollo; gunicorn atiende varios pedidos a la vez. | — |
+| Servidor | gunicorn 27.0.1, 2 workers | El servidor de Flask (`flask run`) es solo para desarrollo; gunicorn atiende varios pedidos a la vez. | - |
 | Driver | psycopg 3.3.10 (`[binary]`) | Driver oficial actual de PostgreSQL. La variante binary trae libpq incluida: no hay que compilar. | psycopg2: versión anterior. |
 | Imagen base API | `python:3.13.18-slim` | Debian slim: liviana y con glibc, así psycopg binary se instala directo. | `python:alpine`: más chica, pero usa musl y habría que instalar gcc y libpq-dev para compilar. |
 | Base | `postgres:17.12-alpine` (oficial) | Imagen oficial, con healthcheck simple (`pg_isready`) y carpeta de inicialización (`/docker-entrypoint-initdb.d`). | MySQL/MariaDB: también sirve; elegí PostgreSQL por los `CHECK` (stock nunca negativo) y `pg_dump`. |
@@ -45,7 +45,7 @@ Una yerbería chica necesita saber cuánto stock tiene de cada producto (yerbas,
 
 ## Persistencia y recuperación
 
-- **Conservar** ≠ **recuperar**:
+- **Conservar** no es lo mismo que **recuperar**:
   - *Conservar*: el volumen con nombre `pgdata` sobrevive a `docker compose down` y a recrear contenedores.
   - *Recuperar*: `scripts/backup.*` genera un `.sql` con `pg_dump`; `scripts/restaurar.*` lo carga en una base nueva (por ejemplo, en otra computadora o después de `down -v`), mide el tiempo y verifica la cantidad de filas.
 - **Medición:** restaurar el respaldo en un volumen nuevo tardó **2 segundos** (ver evidencias).
